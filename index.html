@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Airbnb Discovery Page</title>
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* CSS Khusus untuk Font dan Scroll */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #222222; /* Warna teks utama, mirip Airbnb */
+            background-color: #ffffff;
+        }
+        /* Menyembunyikan scrollbar horizontal untuk kategori */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        /* Efek hover lembut pada kartu listing */
+        .listing-card {
+            transition: transform 0.2s ease-in-out;
+        }
+        .listing-card:hover {
+            transform: scale(1.01);
+        }
+        /* Styling untuk item kategori */
+        .category-item {
+            cursor: pointer;
+            padding: 0.5rem 0;
+            border-bottom-width: 2px;
+            border-bottom-color: transparent;
+            transition: border-bottom-color 0.2s, color 0.2s;
+        }
+        .category-item.active {
+            border-bottom-color: #222222; /* Garis bawah hitam untuk kategori aktif */
+            color: #222222;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="pt-24 lg:pt-32"> <!-- Padding atas untuk header tetap -->
+
+    <!-- 1. Header Tetap (Fixed Header) -->
+    <header class="fixed top-0 left-0 w-full bg-white border-b border-gray-200 shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex-shrink-0">
+                    <span class="text-xl font-extrabold text-pink-600 sm:text-2xl tracking-tight">Airbnb</span>
+                </div>
+
+                <!-- Bilah Pencarian Tengah (Hanya tampil di layar besar) -->
+                <div class="hidden lg:block">
+                    <button class="flex items-center space-x-2 border border-gray-200 rounded-full py-2 px-6 shadow-md hover:shadow-lg transition-shadow duration-150">
+                        <div class="text-sm font-semibold border-r pr-4">Di mana saja</div>
+                        <div class="text-sm border-r pr-4 text-gray-600">Kapan saja</div>
+                        <div class="flex items-center space-x-2 text-sm text-gray-500">
+                            <span>Tambah Tamu</span>
+                            <div class="bg-pink-600 p-2 rounded-full text-white">
+                                <!-- Ikon Pencarian -->
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Profil dan Menu (atau Pencarian Mobile) -->
+                <div class="flex items-center space-x-4">
+                    <button class="text-sm font-medium hover:bg-gray-100 rounded-full px-3 py-2 hidden sm:block">
+                        Jadikan tempat Anda
+                    </button>
+                    <button class="p-2 border border-gray-200 rounded-full hover:shadow-md transition-shadow">
+                        <!-- Ikon Menu/Profil -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Bilah Kategori (Scrollable) -->
+        <div class="border-t border-gray-100 px-4 sm:px-6 lg:px-8 py-2">
+            <div id="category-bar" class="flex space-x-8 overflow-x-scroll no-scrollbar max-w-7xl mx-auto">
+                <!-- Item Kategori akan dimuat oleh JavaScript -->
+            </div>
+        </div>
+    </header>
+
+    <!-- 3. Grid Utama Konten (Listing) -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div id="listing-grid" class="grid gap-x-6 gap-y-10 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <!-- Kartu Listing akan dimuat oleh JavaScript -->
+        </div>
+    </main>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+
+        // Data tiruan (Mock Data) untuk kategori
+        const categories = [
+            { name: "Trending", icon: "🔥" },
+            { name: "Tepi Pantai", icon: "🏖️" },
+            { name: "Rumah Mungil", icon: "🏠" },
+            { name: "Kolam Renang", icon: "🏊" },
+            { name: "Pedesaan", icon: "🏞️" },
+            { name: "Desain Top", icon: "💎" },
+            { name: "Gubuk", icon: "🛖" },
+            { name: "Kastil", icon: "🏰" },
+            { name: "Pemandangan", icon: "🌄" },
+            { name: "Perkemahan", icon: "🏕️" }
+        ];
+
+        // Data tiruan (Mock Data) untuk daftar properti
+        const mockListings = [
+            { title: "Kabin Modern di Puncak Gunung", distance: "42 kilometer", dates: "12-17 Mei", price: "2.500.000" },
+            { title: "Villa Tropis Dekat Laut", distance: "300 kilometer", dates: "10-20 Jun", price: "3.200.000" },
+            { title: "Apartemen Minimalis Pusat Kota", distance: "8 kilometer", dates: "25-30 Jul", price: "1.100.000" },
+            { title: "Rumah Pohon Eksotis", distance: "75 kilometer", dates: "1-5 Sep", price: "1.850.000" },
+            { title: "Glamping di Sawah", distance: "15 kilometer", dates: "Akhir Pekan", price: "950.000" },
+            { title: "Loft Studio Vintage", distance: "3 kilometer", dates: "Ketersediaan fleksibel", price: "1.500.000" },
+            { title: "Rumah Hobbit Unik", distance: "120 kilometer", dates: "2-7 Okt", price: "2.100.000" },
+            { title: "Rumah Perahu Tepi Danau", distance: "90 kilometer", dates: "15-20 Nov", price: "3.800.000" }
+        ];
+
+        const categoryBar = document.getElementById('category-bar');
+        const listingGrid = document.getElementById('listing-grid');
+
+        /**
+         * Fungsi untuk merender dan menampilkan semua item kategori.
+         */
+        function renderCategories() {
+            categories.forEach((cat, index) => {
+                const item = document.createElement('div');
+                item.className = 'category-item flex flex-col items-center justify-center space-y-1 text-gray-500 hover:text-gray-800 flex-shrink-0';
+                
+                // Atur kategori pertama sebagai aktif secara default
+                if (index === 0) {
+                    item.classList.add('active'); 
+                }
+                item.setAttribute('data-category', cat.name.toLowerCase().replace(/\s/g, '-'));
+
+                item.innerHTML = `
+                    <span class="text-2xl">${cat.icon}</span>
+                    <span class="text-xs font-medium whitespace-nowrap">${cat.name}</span>
+                `;
+
+                // Tambahkan event listener untuk mengubah status aktif
+                item.addEventListener('click', function() {
+                    // Hapus status 'active' dari semua item
+                    document.querySelectorAll('.category-item').forEach(i => {
+                        i.classList.remove('active');
+                    });
+                    // Tambahkan status 'active' ke item yang diklik
+                    this.classList.add('active');
+                    // Di aplikasi nyata, ini akan memicu pengambilan/pemfilteran data
+                    console.log(`Filter diaktifkan: ${cat.name}`);
+                });
+
+                categoryBar.appendChild(item);
+            });
+        }
+
+        /**
+         * Fungsi untuk merender dan menampilkan semua kartu listing properti.
+         */
+        function renderListings() {
+            mockListings.forEach((listing, index) => {
+                const card = document.createElement('div');
+                card.className = 'listing-card cursor-pointer';
+
+                // URL gambar placeholder dengan warna latar belakang yang lembut
+                const placeholderUrl = `https://placehold.co/400x350/F7F7F7/222222?text=Listing+${index + 1}`;
+
+                card.innerHTML = `
+                    <div class="relative mb-3">
+                        <!-- Kontainer Gambar (sudut membulat) -->
+                        <img src="${placeholderUrl}" onerror="this.onerror=null; this.src='https://placehold.co/400x350/F7F7F7/222222?text=Placeholder';"
+                             alt="${listing.title}"
+                             class="rounded-xl w-full h-72 object-cover">
+                        
+                        <!-- Ikon Hati (Wishlist) -->
+                        <button class="absolute top-4 right-4 text-white hover:text-pink-600 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Detail Listing -->
+                    <div class="text-sm">
+                        <div class="flex justify-between items-start font-semibold">
+                            <span>${listing.title}</span>
+                            <!-- Mock Rating -->
+                            <div class="flex items-center space-x-1 text-xs text-gray-500">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-pink-600" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.817 2.031a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.817-2.031a1 1 0 00-1.175 0l-2.817 2.031c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.012 8.73c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                <span>4.85</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-500">${listing.distance} dari Anda</p>
+                        <p class="text-gray-500">${listing.dates}</p>
+                        <p class="mt-1"><span class="font-semibold">Rp${listing.price}</span> / malam</p>
+                    </div>
+                `;
+                listingGrid.appendChild(card);
+            });
+        }
+
+        // Inisialisasi elemen UI saat halaman dimuat
+        window.onload = function() {
+            renderCategories();
+            renderListings();
+        }
+
+    </script>
+</body>
+</html>
